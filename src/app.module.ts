@@ -23,7 +23,15 @@ import { TeacherController } from './teacher.controller';
           connectionFactory: (connection: Connection) => {
             const log = new Logger('Database');
             connection.on('error', (error) => log.error(error.message));
-            connection.asPromise().catch((error) => log.error(`${error.name}: ${error.message}`));
+            // Mongoose does not retry a failed first connection by itself, which would
+            // leave a warm instance broken after the database becomes reachable.
+            const retry = (error: Error) => {
+              log.error(`${error.name}: ${error.message}`);
+              setTimeout(() => {
+                connection.openUri(process.env.MONGODB_URI!, { serverSelectionTimeoutMS: 8000 }).catch(retry);
+              }, 3000);
+            };
+            connection.asPromise().catch(retry);
             return connection;
           },
         };

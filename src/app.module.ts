@@ -1,7 +1,7 @@
 import { Logger, MiddlewareConsumer, Module, NestModule, OnModuleInit } from '@nestjs/common';
 import { InjectModel, MongooseModule } from '@nestjs/mongoose';
 import * as bcrypt from 'bcryptjs';
-import { Model } from 'mongoose';
+import { Connection, Model } from 'mongoose';
 import { AdminController } from './admin.controller';
 import { SessionMiddleware } from './auth';
 import { AuthController } from './auth.controller';
@@ -14,7 +14,19 @@ import { TeacherController } from './teacher.controller';
     MongooseModule.forRootAsync({
       useFactory: () => {
         if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is not set (see .env.example)');
-        return { uri: process.env.MONGODB_URI };
+        // Don't hold up server start on the database: Vercel abandons a function that
+        // is slow to listen, which hides the real connection error.
+        return {
+          uri: process.env.MONGODB_URI,
+          lazyConnection: true,
+          serverSelectionTimeoutMS: 8000,
+          connectionFactory: (connection: Connection) => {
+            const log = new Logger('Database');
+            connection.on('error', (error) => log.error(error.message));
+            connection.asPromise().catch((error) => log.error(`${error.name}: ${error.message}`));
+            return connection;
+          },
+        };
       },
     }),
     MongooseModule.forFeature(models),
@@ -28,7 +40,12 @@ export class AppModule implements NestModule, OnModuleInit {
     consumer.apply(SessionMiddleware).forRoutes('{*path}');
   }
 
-  async onModuleInit() {
+  onModuleInit() {
+    // Deliberately not awaited, for the same reason as above.
+    this.createFirstAdmin().catch((error) => new Logger('Setup').error(error.message));
+  }
+
+  private async createFirstAdmin() {
     const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
     const password = process.env.ADMIN_PASSWORD;
     if (!email || !password || (await this.users.exists({ role: 'admin' }))) return;

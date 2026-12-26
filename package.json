@@ -1,0 +1,36 @@
+{
+  "name": "smartclass",
+  "version": "0.1.0",
+  "private": true,
+  "description": "School learning resource management portal",
+  "scripts": {
+    "css": "tailwindcss -i src/styles.css -o public/styles.css --minify",
+    "build": "npm run css && tsc",
+    "start": "node dist/main.js",
+    "demo": "npm run build && node scripts/demo.js",
+    "test": "npm run build && node --test test/smoke.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.2.15",
+    "@nestjs/core": "^11.2.15",
+    "@nestjs/mongoose": "^11.0.4",
+    "@nestjs/platform-express": "^11.2.15",
+    "bcryptjs": "^3.0.3",
+    "ejs": "^7.0.2",
+    "mongoose": "^9.13.6",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "@types/ejs": "^3.1.5",
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.5",
+    "mongodb-memory-server-core": "^12.1.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
+  }
+}

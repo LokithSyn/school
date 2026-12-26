@@ -1,0 +1,12 @@
+<%- include('partials/head') %>
+<h1 class="text-2xl font-bold">Choose your class</h1>
+<% if (!classes.length) { %><p>No classes have been added yet.</p><% } %>
+<div class="grid gap-4 sm:grid-cols-3">
+  <% classes.forEach(c => { %>
+    <div class="card space-y-3">
+      <a href="/classes/<%= c._id %>" class="block text-xl font-semibold hover:text-indigo-700"><%= c.name %></a>
+      <a href="/live/<%= c._id %>" class="btn-alt">Join live classroom</a>
+    </div>
+  <% }) %>
+</div>
+<%- include('partials/foot') %>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · SmartClass</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+<header class="border-b border-slate-200 bg-white">
+  <nav class="mx-auto flex max-w-5xl flex-wrap items-center gap-4 px-4 py-3">
+    <a href="/" class="mr-auto text-xl font-bold text-indigo-700">SmartClass</a>
+    <% if (user) { %>
+      <% if (user.role === 'admin') { %><a href="/admin">Admin</a><% } %>
+      <a href="/teacher">My lessons</a>
+      <a href="/teacher/library">Library</a>
+      <form method="post" action="/logout"><button class="btn-alt">Log out <%= user.name %></button></form>
+    <% } else { %>
+      <a href="/login" class="btn-alt">Staff login</a>
+    <% } %>
+  </nav>
+</header>
+<main class="mx-auto max-w-5xl space-y-6 px-4 py-8">

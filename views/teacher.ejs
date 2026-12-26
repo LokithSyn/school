@@ -1,0 +1,24 @@
+<%- include('partials/head') %>
+<div class="flex items-center justify-between">
+  <h1 class="text-2xl font-bold">My lessons</h1>
+  <a class="btn" href="/teacher/lessons/new">New lesson</a>
+</div>
+<% if (!lessons.length) { %><p>You have no lessons yet.</p><% } %>
+<% lessons.forEach(l => { const isLive = live.has(String(l._id)); %>
+  <div class="card flex flex-wrap items-center gap-2">
+    <div class="mr-auto">
+      <p class="font-semibold"><%= l.title %></p>
+      <p class="text-sm text-slate-500"><%= labels.get(String(l.subjectId)) %> · <%= l.published ? 'Published' : 'Draft' %><% if (isLive) { %> · <strong class="text-red-600">LIVE NOW</strong><% } %></p>
+    </div>
+    <% if (l.published) { %>
+      <form method="post" action="/teacher/lessons/<%= l._id %>/<%= isLive ? 'stop' : 'live' %>">
+        <button class="<%= isLive ? 'btn-danger' : 'btn-alt' %>"><%= isLive ? 'Stop live' : 'Go live' %></button>
+      </form>
+    <% } %>
+    <a class="btn-alt" href="/teacher/lessons/<%= l._id %>/edit">Edit</a>
+    <form method="post" action="/teacher/lessons/<%= l._id %>/delete" onsubmit="return confirm('Delete this lesson?')">
+      <button class="btn-danger">Delete</button>
+    </form>
+  </div>
+<% }) %>
+<%- include('partials/foot') %>

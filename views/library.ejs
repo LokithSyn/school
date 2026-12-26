@@ -1,0 +1,19 @@
+<%- include('partials/head') %>
+<h1 class="text-2xl font-bold">Resource library</h1>
+<p class="text-slate-500">Copy a published lesson into your own drafts, for any class.</p>
+<% if (!lessons.length) { %><p>Nothing has been published yet.</p><% } %>
+<% lessons.forEach(l => { %>
+  <div class="card flex flex-wrap items-center gap-3">
+    <div class="mr-auto">
+      <a class="font-semibold hover:underline" href="/lessons/<%= l._id %>"><%= l.title %></a>
+      <p class="text-sm text-slate-500"><%= labels.get(String(l.subjectId)) %> · <%= l.links.length %> link(s)</p>
+    </div>
+    <form method="post" action="/teacher/library/<%= l._id %>/copy" class="flex gap-2">
+      <select class="input" name="subjectId">
+        <% subjects.forEach(s => { %><option value="<%= s.id %>"><%= s.label %></option><% }) %>
+      </select>
+      <button class="btn-alt">Copy</button>
+    </form>
+  </div>
+<% }) %>
+<%- include('partials/foot') %>

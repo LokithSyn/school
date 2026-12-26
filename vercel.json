@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run css",
+  "functions": {
+    "src/main.ts": { "includeFiles": "views/**" }
+  }
+}

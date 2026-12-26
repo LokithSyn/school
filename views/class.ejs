@@ -1,0 +1,15 @@
+<%- include('partials/head') %>
+<h1 class="text-2xl font-bold"><%= room.name %></h1>
+<% if (!subjects.length) { %><p>No subjects yet.</p><% } %>
+<% subjects.forEach(s => { const list = lessons.filter(l => String(l.subjectId) === String(s._id)); %>
+  <section class="card">
+    <h2 class="mb-2 text-lg font-semibold"><%= s.name %></h2>
+    <% if (!list.length) { %><p class="text-slate-500">No published lessons.</p><% } %>
+    <ul class="divide-y divide-slate-100">
+      <% list.forEach(l => { %>
+        <li><a class="block py-2 text-indigo-700 hover:underline" href="/lessons/<%= l._id %>"><%= l.title %></a></li>
+      <% }) %>
+    </ul>
+  </section>
+<% }) %>
+<%- include('partials/foot') %>

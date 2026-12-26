@@ -1,0 +1,10 @@
+@import "tailwindcss";
+@source "../views";
+
+@layer components {
+  .card { @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm; }
+  .input { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2; }
+  .btn { @apply inline-block cursor-pointer rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700; }
+  .btn-alt { @apply inline-block cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-100; }
+  .btn-danger { @apply inline-block cursor-pointer rounded-lg border border-red-300 bg-white px-3 py-1.5 text-sm text-red-700 hover:bg-red-50; }
+}

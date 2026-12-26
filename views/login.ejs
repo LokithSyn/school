@@ -1,0 +1,9 @@
+<%- include('partials/head') %>
+<form method="post" action="/login" class="card mx-auto max-w-sm space-y-4">
+  <h1 class="text-xl font-bold">Staff login</h1>
+  <% if (error) { %><p class="text-red-700"><%= error %></p><% } %>
+  <label class="block">Email <input class="input" type="email" name="email" required autofocus></label>
+  <label class="block">Password <input class="input" type="password" name="password" required></label>
+  <button class="btn w-full">Log in</button>
+</form>
+<%- include('partials/foot') %>

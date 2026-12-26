@@ -1,0 +1,43 @@
+<%- include('partials/head') %>
+<h1 class="text-2xl font-bold">Admin</h1>
+
+<section class="card space-y-3">
+  <h2 class="text-lg font-semibold">Teachers</h2>
+  <% teachers.forEach(t => { %>
+    <form method="post" action="/admin/teachers/<%= t._id %>/delete" class="flex items-center justify-between gap-2" onsubmit="return confirm('Remove this teacher?')">
+      <span><%= t.name %> · <%= t.email %></span><button class="btn-danger">Remove</button>
+    </form>
+  <% }) %>
+  <form method="post" action="/admin/teachers" class="grid gap-2 sm:grid-cols-4">
+    <input class="input" name="name" placeholder="Name" required>
+    <input class="input" type="email" name="email" placeholder="Email" required>
+    <input class="input" type="password" name="password" placeholder="Password (8+)" minlength="8" autocomplete="new-password" required>
+    <button class="btn">Add teacher</button>
+  </form>
+</section>
+
+<section class="card space-y-3">
+  <h2 class="text-lg font-semibold">Classes and subjects</h2>
+  <% classes.forEach(c => { %>
+    <div class="space-y-2 rounded-lg border border-slate-200 p-3">
+      <form method="post" action="/admin/classes/<%= c._id %>/delete" class="flex items-center justify-between" onsubmit="return confirm('Delete this class?')">
+        <strong><%= c.name %></strong><button class="btn-danger">Delete class</button>
+      </form>
+      <% subjects.filter(s => String(s.classId) === String(c._id)).forEach(s => { %>
+        <form method="post" action="/admin/subjects/<%= s._id %>/delete" class="flex items-center justify-between pl-4" onsubmit="return confirm('Delete this subject?')">
+          <span><%= s.name %></span><button class="btn-danger">Delete</button>
+        </form>
+      <% }) %>
+      <form method="post" action="/admin/subjects" class="flex gap-2 pl-4">
+        <input type="hidden" name="classId" value="<%= c._id %>">
+        <input class="input" name="name" placeholder="New subject" required>
+        <button class="btn-alt">Add</button>
+      </form>
+    </div>
+  <% }) %>
+  <form method="post" action="/admin/classes" class="flex gap-2">
+    <input class="input" name="name" placeholder="New class, e.g. Class 6A" required>
+    <button class="btn">Add class</button>
+  </form>
+</section>
+<%- include('partials/foot') %>

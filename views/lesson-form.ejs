@@ -1,0 +1,38 @@
+<%- include('partials/head') %>
+<h1 class="text-2xl font-bold"><%= title %></h1>
+<% if (!subjects.length) { %><p class="card">An admin needs to add a class and subject first.</p><% } %>
+<form method="post" action="<%= lesson ? '/teacher/lessons/' + lesson.id : '/teacher/lessons' %>" class="card space-y-4">
+  <label class="block">Class and subject
+    <select class="input" name="subjectId" required>
+      <% subjects.forEach(s => { %>
+        <option value="<%= s.id %>" <%= lesson && String(lesson.subjectId) === s.id ? 'selected' : '' %>><%= s.label %></option>
+      <% }) %>
+    </select>
+  </label>
+  <label class="block">Lesson title <input class="input" name="title" maxlength="200" required value="<%= lesson ? lesson.title : '' %>"></label>
+  <label class="block">Description <textarea class="input" name="description" maxlength="2000" rows="3"><%= lesson ? lesson.description : '' %></textarea></label>
+  <fieldset class="space-y-2">
+    <legend class="font-medium">Learning links (YouTube, PDF, website)</legend>
+    <div id="links" class="space-y-2">
+      <% (lesson && lesson.links.length ? lesson.links : [{ title: '', url: '' }]).forEach(l => { %>
+        <div class="link-row grid gap-2 sm:grid-cols-3">
+          <input class="input" name="linkTitle" placeholder="Link title" value="<%= l.title %>">
+          <input class="input sm:col-span-2" name="linkUrl" placeholder="https://…" value="<%= l.url %>">
+        </div>
+      <% }) %>
+    </div>
+    <button type="button" id="add-link" class="btn-alt">+ Add another link</button>
+    <p class="text-sm text-slate-500">Clear a URL to remove that link.</p>
+  </fieldset>
+  <label class="flex items-center gap-2"><input type="checkbox" name="published" <%= lesson && lesson.published ? 'checked' : '' %>> Publish to students</label>
+  <button class="btn">Save lesson</button>
+</form>
+<script>
+  document.getElementById('add-link').addEventListener('click', () => {
+    const rows = document.getElementById('links');
+    const row = rows.querySelector('.link-row').cloneNode(true);
+    row.querySelectorAll('input').forEach((input) => (input.value = ''));
+    rows.appendChild(row);
+  });
+</script>
+<%- include('partials/foot') %>

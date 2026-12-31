@@ -3,11 +3,21 @@
 <% if (!subjects.length) { %><p>No subjects yet.</p><% } %>
 <% subjects.forEach(s => { const list = lessons.filter(l => String(l.subjectId) === String(s._id)); %>
   <section class="card">
-    <h2 class="mb-2 text-lg font-semibold"><%= s.name %></h2>
+    <div class="mb-2 flex items-center justify-between gap-2">
+      <h2 class="text-lg font-semibold"><%= s.name %></h2>
+      <% if (user) { %><a class="btn-alt" href="/teacher/lessons/new?subjectId=<%= s._id %>">+ Add link</a><% } %>
+    </div>
     <% if (!list.length) { %><p class="text-slate-500">No published lessons.</p><% } %>
     <ul class="divide-y divide-slate-100">
       <% list.forEach(l => { %>
-        <li><a class="block py-2 text-indigo-700 hover:underline" href="/lessons/<%= l._id %>"><%= l.title %></a></li>
+        <li class="space-y-1 py-2">
+          <a class="font-medium hover:underline" href="/lessons/<%= l._id %>"><%= l.title %></a>
+          <ul class="space-y-1 pl-4">
+            <% l.links.forEach(link => { %>
+              <li><a class="text-indigo-700 hover:underline" href="<%= link.url %>" target="_blank" rel="noopener noreferrer"><%= link.title %> ↗</a></li>
+            <% }) %>
+          </ul>
+        </li>
       <% }) %>
     </ul>
   </section>

@@ -21,8 +21,7 @@ Uses a temporary in-memory MongoDB and prints an admin login. The first run down
 
 1. Admin logs in and adds classes, subjects and teachers.
 2. A teacher creates a lesson, adds links and ticks **Publish**.
-3. On each classroom computer, open the home page and click **Join live classroom** for the class.
-4. The teacher clicks **Go live**. Open screens switch to that lesson within a few seconds.
+3. Students open the home page, choose their class and open a lesson under its subject.
 
 ## Tests
 

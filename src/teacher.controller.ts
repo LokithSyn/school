@@ -1,5 +1,5 @@
 import {
-  BadRequestException, Body, Controller, Get, NotFoundException, Param, Post, Req, Res, UseGuards,
+  BadRequestException, Body, Controller, Get, NotFoundException, Param, Post, Query, Req, Res, UseGuards,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Response } from 'express';
@@ -12,7 +12,6 @@ import { parseLinks, text } from './util';
 @UseGuards(Roles('teacher', 'admin'))
 export class TeacherController {
   constructor(
-    @InjectModel(ClassRoom.name) private classes: Model<ClassRoom>,
     @InjectModel(Subject.name) private subjects: Model<Subject>,
     @InjectModel(Lesson.name) private lessons: Model<Lesson>,
   ) {}
@@ -49,19 +48,17 @@ export class TeacherController {
 
   @Get()
   async index(@Req() req: AppRequest, @Res() res: Response) {
-    const [lessons, subjects, classes] = await Promise.all([
+    const [lessons, subjects] = await Promise.all([
       this.lessons.find({ teacherId: req.user!._id }).sort('-updatedAt').lean(),
       this.subjectOptions(),
-      this.classes.find().lean(),
     ]);
     const labels = new Map(subjects.map((s) => [s.id, s.label]));
-    const live = new Set(classes.map((c) => String(c.liveLessonId)));
-    res.render('teacher', { title: 'My lessons', lessons, labels, live });
+    res.render('teacher', { title: 'My lessons', lessons, labels });
   }
 
   @Get('lessons/new')
-  async newForm(@Res() res: Response) {
-    res.render('lesson-form', { title: 'New lesson', lesson: null, subjects: await this.subjectOptions() });
+  async newForm(@Query('subjectId') subjectId: string, @Res() res: Response) {
+    res.render('lesson-form', { title: 'New lesson', lesson: null, subjects: await this.subjectOptions(), subjectId });
   }
 
   @Post('lessons')
@@ -73,7 +70,7 @@ export class TeacherController {
   @Get('lessons/:id/edit')
   async editForm(@Param('id') id: string, @Req() req: AppRequest, @Res() res: Response) {
     const lesson = await this.owned(id, req);
-    res.render('lesson-form', { title: 'Edit lesson', lesson, subjects: await this.subjectOptions() });
+    res.render('lesson-form', { title: 'Edit lesson', lesson, subjects: await this.subjectOptions(), subjectId: String(lesson.subjectId) });
   }
 
   @Post('lessons/:id')
@@ -81,32 +78,13 @@ export class TeacherController {
     const lesson = await this.owned(id, req);
     lesson.set(await this.fields(body));
     await lesson.save();
-    // A lesson that was unpublished or moved must not stay on classroom screens.
-    await this.classes.updateMany({ liveLessonId: lesson._id }, { liveLessonId: null });
     res.redirect('/teacher');
   }
 
   @Post('lessons/:id/delete')
   async remove(@Param('id') id: string, @Req() req: AppRequest, @Res() res: Response) {
     const lesson = await this.owned(id, req);
-    await this.classes.updateMany({ liveLessonId: lesson._id }, { liveLessonId: null });
     await lesson.deleteOne();
-    res.redirect('/teacher');
-  }
-
-  @Post('lessons/:id/live')
-  async goLive(@Param('id') id: string, @Req() req: AppRequest, @Res() res: Response) {
-    const lesson = await this.owned(id, req);
-    if (!lesson.published) throw new BadRequestException('Publish the lesson before going live.');
-    const subject = await this.subjects.findById(lesson.subjectId);
-    await this.classes.updateOne({ _id: subject?.classId }, { liveLessonId: lesson._id });
-    res.redirect('/teacher');
-  }
-
-  @Post('lessons/:id/stop')
-  async stopLive(@Param('id') id: string, @Req() req: AppRequest, @Res() res: Response) {
-    const lesson = await this.owned(id, req);
-    await this.classes.updateMany({ liveLessonId: lesson._id }, { liveLessonId: null });
     res.redirect('/teacher');
   }
 

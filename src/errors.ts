@@ -17,7 +17,7 @@ export class PageErrorFilter implements ExceptionFilter {
       message = 'Page not found.';
     } else if (error?.code === 11000) {
       status = 409;
-      message = 'That name or email already exists.';
+      message = 'That name, email or employee ID already exists.';
     } else {
       this.logger.error(error?.stack ?? error);
     }

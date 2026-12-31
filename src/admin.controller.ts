@@ -5,7 +5,7 @@ import { Response } from 'express';
 import { Model } from 'mongoose';
 import { Roles } from './auth';
 import { ClassRoom, Lesson, Subject, User } from './schemas';
-import { text } from './util';
+import { optionalDate, optionalText, text } from './util';
 
 @Controller('admin')
 @UseGuards(Roles('admin'))
@@ -31,11 +31,17 @@ export class AdminController {
   async addTeacher(@Body() body: any, @Res() res: Response) {
     const password = String(body?.password ?? '');
     if (password.length < 8) throw new BadRequestException('Password must be at least 8 characters.');
+    const employeeId = optionalText(body?.employeeId, 'Employee ID', 30);
+    if (employeeId.includes('@')) throw new BadRequestException('Employee ID cannot contain "@".');
     await this.users.create({
       name: text(body?.name, 'Name'),
       email: text(body?.email, 'Email').toLowerCase(),
       passwordHash: await bcrypt.hash(password, 10),
       role: 'teacher',
+      phone: optionalText(body?.phone, 'Phone number', 20),
+      employeeId,
+      qualification: optionalText(body?.qualification, 'Qualification', 100),
+      joiningDate: optionalDate(body?.joiningDate, 'Joining date'),
     });
     res.redirect('/admin');
   }

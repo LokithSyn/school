@@ -4,7 +4,7 @@ import * as bcrypt from 'bcryptjs';
 import { Response } from 'express';
 import { Model } from 'mongoose';
 import { endSession, startSession } from './auth';
-import { User } from './schemas';
+import { User, caseInsensitive } from './schemas';
 
 @Controller()
 export class AuthController {
@@ -17,10 +17,14 @@ export class AuthController {
 
   @Post('login')
   async login(@Body() body: any, @Res() res: Response) {
-    const email = String(body?.email ?? '').trim().toLowerCase();
-    const user = await this.users.findOne({ email });
+    const login = String(body?.login ?? '').trim();
+    // Employee IDs cannot contain "@" (see the admin form), so the two never clash.
+    const query = login.includes('@')
+      ? this.users.findOne({ email: login.toLowerCase() })
+      : this.users.findOne({ employeeId: login }).collation(caseInsensitive);
+    const user = login ? await query : null;
     if (!user || !(await bcrypt.compare(String(body?.password ?? ''), user.passwordHash))) {
-      return res.status(401).render('login', { title: 'Staff login', error: 'Wrong email or password.' });
+      return res.status(401).render('login', { title: 'Staff login', error: 'Wrong email, employee ID or password.' });
     }
     startSession(res, user.id);
     res.redirect(user.role === 'admin' ? '/admin' : '/teacher');

@@ -7,6 +7,20 @@ export function text(value: unknown, field: string, max = 200): string {
   return s;
 }
 
+export function optionalText(value: unknown, field: string, max = 200): string {
+  return typeof value === 'string' && value.trim() ? text(value, field, max) : '';
+}
+
+export function optionalDate(value: unknown, field: string): string {
+  const s = optionalText(value, field, 10);
+  if (!s) return '';
+  const date = new Date(`${s}T00:00:00Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== s) {
+    throw new BadRequestException(`${field} is not a valid date.`);
+  }
+  return s;
+}
+
 /** Only http(s) links are stored, so a lesson can never carry a javascript: URL. */
 export function webUrl(value: unknown): string {
   const raw = text(value, 'Link URL', 2000);

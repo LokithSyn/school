@@ -3,19 +3,24 @@ import { HydratedDocument, Types } from 'mongoose';
 
 export type Role = 'admin' | 'teacher';
 
+export const caseInsensitive = { locale: 'en', strength: 2 };
+
 @Schema({ timestamps: true })
 export class User {
   @Prop({ required: true, trim: true }) name: string;
   @Prop({ required: true, unique: true, lowercase: true, trim: true }) email: string;
   @Prop({ required: true }) passwordHash: string;
   @Prop({ required: true, type: String, enum: ['admin', 'teacher'] }) role: Role;
+  @Prop({ default: '' }) phone: string;
+  @Prop({ default: '' }) employeeId: string;
+  @Prop({ default: '' }) qualification: string;
+  /** YYYY-MM-DD, kept as text so it never shifts with time zones. */
+  @Prop({ default: '' }) joiningDate: string;
 }
 
 @Schema({ timestamps: true })
 export class ClassRoom {
   @Prop({ required: true, unique: true, trim: true }) name: string;
-  /** Lesson currently being broadcast to this class, if any. */
-  @Prop({ type: Types.ObjectId, ref: 'Lesson', default: null }) liveLessonId: Types.ObjectId | null;
 }
 
 @Schema({ timestamps: true })
@@ -48,4 +53,9 @@ export const models = [
   { name: Subject.name, schema: SchemaFactory.createForClass(Subject) },
   { name: Lesson.name, schema: SchemaFactory.createForClass(Lesson) },
 ];
+// Unique among teachers who have an ID; blank IDs are allowed any number of times.
+models[0].schema.index(
+  { employeeId: 1 },
+  { unique: true, collation: caseInsensitive, partialFilterExpression: { employeeId: { $gt: '' } } },
+);
 models[2].schema.index({ classId: 1, name: 1 }, { unique: true });

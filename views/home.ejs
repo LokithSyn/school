@@ -3,10 +3,10 @@
 <% if (!classes.length) { %><p>No classes have been added yet.</p><% } %>
 <div class="grid gap-4 sm:grid-cols-3">
   <% classes.forEach(c => { %>
-    <div class="card space-y-3">
-      <a href="/classes/<%= c._id %>" class="block text-xl font-semibold hover:text-indigo-700"><%= c.name %></a>
-      <a href="/live/<%= c._id %>" class="btn-alt">Join live classroom</a>
-    </div>
+    <a href="/classes/<%= c._id %>" class="card block space-y-1 hover:border-indigo-400">
+      <p class="text-xl font-semibold"><%= c.name %></p>
+      <p class="text-sm text-indigo-700">View subjects →</p>
+    </a>
   <% }) %>
 </div>
 <%- include('partials/foot') %>

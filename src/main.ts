@@ -1,7 +1,11 @@
 import 'reflect-metadata';
+import { setServers } from 'dns';
 import { existsSync } from 'fs';
 import { join } from 'path';
 if (existsSync('.env')) process.loadEnvFile('.env');
+// Some Windows setups leave Node asking a DNS server that refuses it, so the Atlas
+// lookup fails with "querySrv ECONNREFUSED". DNS_SERVERS overrides which one is used.
+if (process.env.DNS_SERVERS) setServers(process.env.DNS_SERVERS.split(',').map((s) => s.trim()));
 
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';

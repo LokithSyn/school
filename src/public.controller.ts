@@ -37,22 +37,4 @@ export class PublicController {
     if (!lesson) throw new NotFoundException('Lesson not found.');
     res.render('lesson', { title: lesson.title, lesson, embed: youtubeEmbed });
   }
-
-  /** Page left open on each classroom computer. */
-  @Get('live/:classId')
-  async live(@Param('classId') id: string, @Res() res: Response) {
-    const room = await this.classes.findById(id).lean();
-    if (!room) throw new NotFoundException('Class not found.');
-    const lesson = room.liveLessonId
-      ? await this.lessons.findOne({ _id: room.liveLessonId, published: true }).lean()
-      : null;
-    res.render('live', { title: `Live — ${room.name}`, room, lesson, embed: youtubeEmbed });
-  }
-
-  @Get('live/:classId/state')
-  async state(@Param('classId') id: string, @Res() res: Response) {
-    const room = await this.classes.findById(id).lean();
-    if (!room) throw new NotFoundException('Class not found.');
-    res.set('Cache-Control', 'no-store').json({ lessonId: room.liveLessonId ? String(room.liveLessonId) : null });
-  }
 }

@@ -5,7 +5,7 @@
   <label class="block">Class and subject
     <select class="input" name="subjectId" required>
       <% subjects.forEach(s => { %>
-        <option value="<%= s.id %>" <%= lesson && String(lesson.subjectId) === s.id ? 'selected' : '' %>><%= s.label %></option>
+        <option value="<%= s.id %>" <%= subjectId === s.id ? 'selected' : '' %>><%= s.label %></option>
       <% }) %>
     </select>
   </label>
@@ -24,7 +24,7 @@
     <button type="button" id="add-link" class="btn-alt">+ Add another link</button>
     <p class="text-sm text-slate-500">Clear a URL to remove that link.</p>
   </fieldset>
-  <label class="flex items-center gap-2"><input type="checkbox" name="published" <%= lesson && lesson.published ? 'checked' : '' %>> Publish to students</label>
+  <label class="flex items-center gap-2"><input type="checkbox" name="published" <%= (lesson ? lesson.published : subjectId) ? 'checked' : '' %>> Publish to students</label>
   <button class="btn">Save lesson</button>
 </form>
 <script>
